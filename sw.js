@@ -1,5 +1,6 @@
 // Service Worker Laser Fit - Version optimisée pour PWA Builder
-const CACHE_NAME = "laserfit-v27";
+const CACHE_PREFIX = "laserfit-";
+const CACHE_NAME = CACHE_PREFIX + "v28";
 
 // Liste complète des assets - tous les fichiers existent
 const ASSETS = [
@@ -67,7 +68,7 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME) {
+            if (cacheName.indexOf(CACHE_PREFIX) === 0 && cacheName !== CACHE_NAME) {
               console.log('[SW v21] 🗑️ Suppression ancien cache:', cacheName);
               return caches.delete(cacheName);
             }
