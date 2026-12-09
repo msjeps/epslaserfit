@@ -1,6 +1,6 @@
 // Service Worker Laser Fit - Version optimisée pour PWA Builder
 const CACHE_PREFIX = "laserfit-";
-const CACHE_NAME = CACHE_PREFIX + "v28";
+const CACHE_NAME = CACHE_PREFIX + "v29";
 
 // Liste complète des assets - tous les fichiers existent
 const ASSETS = [

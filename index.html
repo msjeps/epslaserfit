@@ -1839,7 +1839,7 @@
     <div class="container">
         <div class="header">
             <h1>⚡ Laser Fit ⚡</h1>
-            <p class="version-app">Version 2.7</p>
+            <p class="version-app">Version 2.8</p>
             <div class="subtitle">Fitness + Tir Laser de Précision</div>
             <button class="settings-btn" onclick="openSettings()" title="Réglages">
                 <span>⚙️</span>
@@ -6536,6 +6536,37 @@
             if (document.getElementById('rankingModal')) renderRankingAll();
         }
 
+        // Message d'erreur caméra. Une page ne peut pas ouvrir les Réglages : on décrit le chemin.
+        function cameraErrorText(errorName, env) {
+            const manual = 'Saisissez les scores à la main.';
+            if (errorName === 'NotFoundError') return 'Aucune caméra trouvée sur cet appareil.\n' + manual;
+            if (errorName === 'NotReadableError') return 'La caméra est déjà utilisée par une autre application. Fermez-la puis touchez « Réessayer ».\n' + manual;
+            if (errorName !== 'NotAllowedError') return 'Caméra indisponible.\n' + manual;
+
+            const ua = env.ua;
+            const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && env.touchPoints > 1);
+            let path;
+            if (env.apk) {
+                path = 'Réglages Android > Applications > LaserFit > Autorisations > Caméra.';
+            } else if (ios && /CriOS|FxiOS/.test(ua)) {
+                path = 'Réglages > Apps > ' + (/CriOS/.test(ua) ? 'Chrome' : 'Firefox') + ' > Caméra.';
+            } else if (ios && env.standalone) {
+                path = 'Réglages > Apps > Safari > Caméra (si besoin, fermez et rouvrez LaserFit).';
+            } else if (ios) {
+                path = '« aA » dans la barre d\'adresse > Réglages du site web > Caméra > Autoriser (ou Réglages > Apps > Safari > Caméra).';
+            } else if (/Android/.test(ua)) {
+                path = 'icône à gauche de l\'adresse > Autorisations > Caméra.';
+            } else {
+                path = 'dans les réglages du navigateur, autorisez la caméra pour ce site.';
+            }
+            return 'Caméra refusée. Pour l\'autoriser : ' + path + '\nPuis touchez « Réessayer ».\n' + manual;
+        }
+
+        function retryRankingScan() {
+            closeRankingScan();
+            startRankingScan();
+        }
+
         async function startRankingScan() {
             if (document.getElementById('scanModal')) return;
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof jsQR === 'undefined') {
@@ -6554,7 +6585,8 @@
                     <div class="modal-body" style="text-align: center;">
                         <video id="scanVideo" playsinline muted autoplay style="width: 100%; max-height: 50vh; background: #000; border-radius: 12px;"></video>
                         <canvas id="scanCanvas" style="display: none;"></canvas>
-                        <p id="scanStatus" role="status" style="margin-top: 12px; font-weight: 700;">Présentez le QR d'une équipe devant la caméra.</p>
+                        <p id="scanStatus" role="status" style="margin-top: 12px; font-weight: 700; white-space: pre-line;">Présentez le QR d'une équipe devant la caméra.</p>
+                        <button type="button" id="scanRetry" class="btn btn-secondary btn-full" onclick="retryRankingScan()" style="display: none; min-height: 48px;"><span>🔄 Réessayer</span></button>
                         <div id="scanList" style="text-align: left;"></div>
                     </div>
                     <div class="modal-footer">
@@ -6575,9 +6607,18 @@
                 video.srcObject = scanStream;
                 await video.play();
             } catch (e) {
+                // Flux obtenu : l'échec vient de la lecture vidéo, pas d'une autorisation refusée
+                const errorName = scanStream ? '' : (e && e.name);
                 stopScanStream();
+                video.style.display = 'none';
                 status.style.color = 'var(--danger)';
-                status.textContent = 'Caméra indisponible ou refusée. Saisissez les scores à la main.';
+                status.textContent = cameraErrorText(errorName, {
+                    ua: navigator.userAgent,
+                    touchPoints: navigator.maxTouchPoints,
+                    standalone: navigator.standalone === true,
+                    apk: location.hostname === 'appassets.androidplatform.net'
+                });
+                document.getElementById('scanRetry').style.display = '';
                 return;
             }
 
