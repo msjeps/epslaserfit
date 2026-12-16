@@ -1,0 +1,33 @@
+# Gradle
+.gradle/
+build/
+# (gradle/ contient le wrapper : il doit rester versionné)
+
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
+local.properties
+
+# Sensitive files
+keystore.properties
+*.jks
+*.keystore
+
+# Build outputs
+app/build/
+app/release/
+*.apk
+*.aab
+
+# Réglages locaux Claude Code
+.claude/settings.local.json
+
+# OS
+.DS_Store
+
+# Documents générés / diffusés à part (le guide contient le mot de passe initial du panneau prof)
+laserfit-eps.pdf
+QR-installation-LaserFit.pdf
+QR-installation-LaserFit.png
